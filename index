@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winter Institute for Policy Studies</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f8f6f2;
+  color: #29352e;
+  font: 16px/1.55 system-ui, sans-serif;
+}
+
+header, main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px;
+}
+
+header {
+  padding-top: 40px;
+}
+
+h1 {
+  font: clamp(30px, 5vw, 48px) Georgia;
+  margin: 8px 0;
+}
+
+h2 {
+  font-family: Georgia, serif;
+}
+
+small {
+  letter-spacing: 2px;
+}
+
+button, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #a7afa4;
+  border-radius: 8px;
+  background: white;
+  padding: 10px 15px;
+  color: inherit;
+}
+
+button:hover {
+  background: #f0f2ed;
+}
+
+button:focus-visible {
+  outline: 3px solid #54735c;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(230px, 1fr)
+  );
+  gap: 16px;
+}
+
+.course {
+  padding: 22px;
+  border-radius: 14px;
+  min-height: 210px;
+}
+
+.course h2 {
+  margin: 8px 0;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #dddcd5;
+  border-radius: 14px;
+  padding: 24px;
+  margin: 20px 0;
+}
+
+progress {
+  width: 100%;
+  accent-color: #54735c;
+}
+
+textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid #a7afa4;
+  border-radius: 8px;
+}
+
+label {
+  display: block;
+  padding: 8px 0;
+}
+
+a {
+  color: #315b43;
+}
+
+footer {
+  padding: 24px;
+  text-align: center;
+  color: #606b62;
+}
+
+.muted {
+  color: #606b62;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <small>
+    WINTER 2026–2027 · PERSONAL LEARNING PORTAL
+  </small>
+
+  <h1>Winter Institute for Policy Studies</h1>
+
+  <p>
+    Understand policy. Examine power.
+    Connect knowledge to practice.
+  </p>
+
+  <nav>
+    <button onclick="home()">Dashboard</button>
+    <button onclick="resources()">Resource Library</button>
+    <button onclick="exportNotes()">Export My Notes</button>
+  </nav>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  Personal study curriculum · Not an official university course
+</footer>
+
+<script>
+
+const courses = [
+  [
+    "Politics & Policy",
+    "#e8d5cd",
+    [
+      "Introduction to Public Policy",
+      "Policy Actors and Agenda-Setting",
+      "Theories of Policy Change",
+      "Implementation and Feedback"
+    ]
+  ],
+  [
+    "Law, Policy & Governance",
+    "#dce4d6",
+    [
+      "Government and Legal Authority",
+      "Constitutional Rights",
+      "Statutes, Regulations and Precedent",
+      "Governance and Compliance"
+    ]
+  ],
+  [
+    "Social Policy",
+    "#eae3d4",
+    [
+      "Foundations of Social Policy",
+      "American Social Policy Landscape",
+      "Policy Design and Tools",
+      "Social Policy Analysis and Evaluation"
+    ]
+  ],
+  [
+    "Public Budgeting & Finance",
+    "#e2dfef",
+    [
+      "Public Finance Foundations",
+      "Budgeting and Appropriations",
+      "Education Funding and Grants",
+      "Fiscal Management"
+    ]
+  ]
+];
+
+let state = {};
+
+try {
+  state = JSON.parse(
+    localStorage.getItem("winterPolicyV1") || "{}"
+  );
+} catch (e) {}
+
+const main = document.getElementById("main");
+
+function save() {
+  try {
+    localStorage.setItem(
+      "winterPolicyV1",
+      JSON.stringify(state)
+    );
+  } catch (e) {
+    const status = document.getElementById("status");
+    if (status) {
+      status.textContent =
+        "Browser storage unavailable. Export notes before leaving.";
+    }
+  }
+}
+
+function count() {
+  return courses.reduce(
+    (n, c, i) =>
+      n + c[2].filter(
+        (_, j) => state[i + "-" + j]?.done
+      ).length,
+    0
+  );
+}
+
+function home() {
+  main.innerHTML = `
+    <section class="panel">
+      <small>YOUR LEARNING PROGRESS</small>
+
+      <h2>${count()} of 16 lectures completed</h2>
+
+      <progress max="16" value="${count()}"></progress>
+
+      <p class="muted">
+        Four courses · Four weeks · Learn at your own pace
+      </p>
+    </section>
+
+    <h2>My Classrooms</h2>
+
+    <div class="grid">
+      ${courses.map((c, i) => `
+        <article class="course"
+          style="background:${c[1]}">
+
+          <small>COURSE 0${i + 1}</small>
+
+          <h2>${c[0]}</h2>
+
+          <p>
+            ${c[2].filter(
+              (_, j) => state[i + "-" + j]?.done
+            ).length} / 4 lectures complete
+          </p>
+
+          <button onclick="course(${i})">
+            Enter Classroom
+          </button>
+
+        </article>
+      `).join("")}
+    </div>
+
+    <section class="panel">
+      <h2>Weekly Schedule</h2>
+
+      <p>Monday — Politics and Policy</p>
+      <p>Tuesday — Law, Policy and Governance</p>
+      <p>Wednesday — Social Policy</p>
+      <p>Thursday — Public Budgeting and Finance</p>
+      <p>Friday — Optional Review</p>
+
+      <p class="muted">
+        Open a lecture to access its ChatGPT prompt
+        and your personal notes.
+      </p>
+    </section>
+  `;
+}
+
+function course(i) {
+  let c = courses[i];
+
+  main.innerHTML = `
+    <button onclick="home()">← Dashboard</button>
+
+    <h2>${c[0]}</h2>
+
+    ${c[2].map((t, j) => `
+      <section class="panel">
+        <small>WEEK ${j + 1}</small>
+
+        <h2>${t}</h2>
+
+        <p>
+          ${state[i + "-" + j]?.done
+            ? "Completed"
+            : "Ready for class"}
+        </p>
+
+        <button onclick="lesson(${i}, ${j})">
+          Open Lecture
+        </button>
+      </section>
+    `).join("")}
+  `;
+}
+
+function lesson(i, j) {
+
+  let k = i + "-" + j;
+  let c = courses[i];
+  let t = c[2][j];
+
+  state[k] ??= {};
+
+  main.innerHTML = `
+    <button onclick="course(${i})">
+      ← Back to Course
+    </button>
+
+    <section class="panel">
+
+      <small>${c[0]} · WEEK ${j + 1}</small>
+
+      <h2>${t}</h2>
+
+      <h3>Today's Class</h3>
+
+      <p>1. Opening lecture</p>
+      <p>2. Direct instruction</p>
+      <p>3. Key vocabulary and scholars</p>
+      <p>4. Applied policy example</p>
+      <p>5. Class discussion</p>
+      <p>6. Knowledge checkpoint</p>
+
+      <button id="copy">Copy Lecture Prompt</button>
+
+      <a href="https://chatgpt.com/"
+         target="_blank"
+         rel="noopener">
+         Open ChatGPT
+      </a>
+
+      <p id="status" role="status"></p>
+
+    </section>
+
+    <section class="panel">
+
+      <h2>My Lecture Notes</h2>
+
+      <textarea id="notes"
+        placeholder="Key concepts, scholars, examples, questions...">
+      </textarea>
+
+      <label>
+        <input type="checkbox" id="done">
+        Mark lecture complete
+      </label>
+
+      <p class="muted">
+        Notes and completion are saved in this browser
+        when storage is available.
+      </p>
+
+    </section>
+  `;
+
+  let notes = document.getElementById("notes");
+  let done = document.getElementById("done");
+
+  notes.value = state[k].notes || "";
+  done.checked = !!state[k].done;
+
+  notes.oninput = () => {
+    state[k].notes = notes.value;
+    save();
+  };
+
+  done.onchange = () => {
+    state[k].done = done.checked;
+    save();
+  };
+
+  document.getElementById("copy").onclick = async () => {
+
+    let prompt = `
+Act as my professor for the Winter Institute for Policy Studies.
+
+Course: ${c[0]}
+Lecture ${j + 1}: ${t}
+
+Teach me in sections, from foundational concepts
+to graduate-level application, with time to take notes.
+
+Include:
+- Learning objectives
+- Direct instruction
+- Essential vocabulary
+- Foundational scholars and theories
+- Real-world education policy examples
+- Class discussion
+- Knowledge checkpoint
+- References
+
+Verify current legal and policy claims.
+Do not give me the entire lecture at once.
+Pause between sections for questions.
+    `.trim();
+
+    try {
+      await navigator.clipboard.writeText(prompt);
+
+      document.getElementById("status").textContent =
+        "Prompt copied! Paste it into our policy chat.";
+
+    } catch (e) {
+      document.getElementById("status").textContent =
+        prompt;
+    }
+  };
+}
+
+function resources() {
+
+  main.innerHTML = `
+    <button onclick="home()">← Dashboard</button>
+
+    <section class="panel">
+
+      <h2>Resource Library</h2>
+
+      <h3>Core Textbooks</h3>
+
+      <p>
+        Thomas A. Birkland —
+        An Introduction to the Policy Process
+      </p>
+
+      <p>
+        Christopher M. Weible (Ed.) —
+        Theories of the Policy Process
+      </p>
+
+      <p>
+        Robert Axelrod —
+        The Evolution of Cooperation
+      </p>
+
+      <h3>Georgia Policy Resources</h3>
+
+      <p>
+        <a href="https://www.legis.ga.gov/"
+           target="_blank" rel="noopener">
+          Georgia General Assembly
+        </a>
+      </p>
+
+      <p>
+        <a href="https://gadoe.org/"
+           target="_blank" rel="noopener">
+          Georgia Department of Education
+        </a>
+      </p>
+
+      <p>
+        <a href="https://www.decal.ga.gov/"
+           target="_blank" rel="noopener">
+          Georgia DECAL
+        </a>
+      </p>
+
+      <h3>Federal Policy Resources</h3>
+
+      <p>
+        <a href="https://www.congress.gov/"
+           target="_blank" rel="noopener">
+          Congress.gov
+        </a>
+      </p>
+
+      <p>
+        <a href="https://www.ecfr.gov/"
+           target="_blank" rel="noopener">
+          Electronic Code of Federal Regulations
+        </a>
+      </p>
+
+    </section>
+  `;
+}
+
+function exportNotes() {
+
+  let content = courses.map((c, i) =>
+    c[0] + "\n" +
+
+    c[2].map((t, j) =>
+      t + "\n" +
+
+      (state[i + "-" + j]?.done
+        ? "Completed"
+        : "Not completed") + "\n" +
+
+      (state[i + "-" + j]?.notes || "")
+
+    ).join("\n\n")
+
+  ).join("\n\n");
+
+  let a = document.createElement("a");
+
+  a.href = URL.createObjectURL(
+    new Blob([content], {type: "text/plain"})
+  );
+
+  a.download = "policy-notes.txt";
+
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+home();
+
+</script>
+</body>
+</html>
